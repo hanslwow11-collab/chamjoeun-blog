@@ -54,7 +54,7 @@ a{color:#b93458}
 
   <section id="write" class="panel card">
     <h2>게시글 확인 및 댓글 초안</h2>
-    <p class="hint">네이버에서 게시글을 직접 읽은 뒤 정보를 입력하세요. 게시글 내용에 맞는 댓글 초안을 만들고, 직접 검토한 후 네이버에 등록하는 방식입니다.</p>
+    <p class="hint">네이버에서 게시글을 직접 읽은 뒤 정보를 입력하세요. 게시글 내용에 맞춰 실제 이웃에게 이야기하듯 자연스러운 구어체 존댓말 댓글을 만들어요. 직접 검토한 후 네이버에 등록해 주세요.</p>
     <label>블로그 이름 *</label><input id="blogName" placeholder="예: 건강한 하루 블로그">
     <label>게시글 주소 (선택)</label><input id="blogUrl" type="url" placeholder="https://blog.naver.com/...">
     <label>분야 *</label>
@@ -109,20 +109,32 @@ function render(){
  $('records').innerHTML=filtered.length?filtered.map(r=>`<article class="record"><span class="pill">${esc(r.category)}</span><h3>${esc(r.blogName)} · ${esc(r.title)}</h3><p>${esc(r.date)} · ${esc(r.status)}</p>${r.url?`<p><a href="${esc(r.url)}" target="_blank" rel="noopener">게시글 열기 ↗</a></p>`:''}<div class="record-actions"><button class="btn secondary" onclick="editRecord('${r.id}')">수정·상태 변경</button><button class="btn ghost" onclick="copyRecord('${r.id}')">댓글 복사</button></div></article>`).join(''):'<div class="empty">아직 기록이 없어요.<br>첫 번째 이웃 소통을 기록해 보세요.</div>';
 }
 function buildDraft(cat,title,summary,point){
+ // 참좋은약국 댓글 톤: 실제 이웃에게 이야기하듯 자연스러운 존댓말 구어체
  const openers={
- '건강·의약품':['건강 정보를 찾는 분들에게 도움이 될 만한 주제라 관심 있게 읽었습니다.','증상이나 복용 정보를 찾아보는 분들이 궁금해할 내용이네요.'],
- '육아·교육':['아이를 키우는 입장에서 공감하며 읽었습니다.','아이마다 발달과 생활환경이 달라 더 생각해 볼 내용이네요.'],
- '영양제·건강기능식품':['영양제 선택을 고민하는 분들에게 유익한 주제네요.','건강기능식품은 성분과 섭취 목적을 함께 살펴보는 게 중요하죠.']
+ '건강·의약품':[
+  '이런 건강 정보는 막상 궁금해도 어디서부터 확인해야 할지 헷갈릴 때가 있더라고요.',
+  '건강 관련해서는 작은 차이도 궁금해지는 경우가 많은데, 관심 있게 읽었어요.'
+ ],
+ '육아·교육':[
+  '아이 키우다 보면 이런 부분이 참 고민되죠. 공감하면서 읽었어요.',
+  '육아는 정답이 하나가 아니라서 이런 경험과 정보가 더 반갑더라고요.'
+ ],
+ '영양제·건강기능식품':[
+  '영양제는 종류도 많고 성분도 다양해서 고를 때 고민이 되더라고요.',
+  '건강기능식품은 막연히 좋다고 고르기보다 내 상황에 맞는지 살펴보는 게 중요하죠.'
+ ]
  };
  const middles={
- '건강·의약품':'약국에서도 비슷한 질문을 자주 받는데, 연령과 증상, 복용 중인 약 등을 함께 살펴보는 게 중요하다고 느낍니다.',
- '육아·교육':'아이마다 반응과 속도가 다르니 한 가지 방법을 정답처럼 적용하기보다 아이에게 맞는지 살피는 과정이 중요하다고 생각해요.',
- '영양제·건강기능식품':'제품을 고를 때는 성분뿐 아니라 섭취 목적, 연령, 복용 중인 의약품과의 중복 여부도 함께 확인하면 좋겠습니다.'
+ '건강·의약품':'약국에서도 비슷한 질문을 종종 받거든요. 나이나 현재 증상, 먹고 있는 약이 있는지까지 같이 살펴보면 선택하는 데 도움이 돼요.',
+ '육아·교육':'아이마다 성향이나 발달 속도가 다르니까, 우리 아이에게 잘 맞는 방법인지 천천히 살펴보는 게 좋겠어요.',
+ '영양제·건강기능식품':'성분만 보는 것보다 왜 먹으려는지, 나이나 건강 상태는 어떤지, 다른 약과 함께 먹어도 괜찮은지도 같이 확인하면 좋겠어요.'
  };
- const opener=(openers[cat]||openers['건강·의약품'])[Math.floor(Math.random()*2)];
- const detail=summary.trim()?` 특히 ${summary.trim().replace(/[.!?。]+$/,'')} 부분이 인상적이었습니다.`:'';
- const extra=point.trim()?` ${point.trim().replace(/[.!?。]+$/,'')}.`:'';
- return `${opener}${detail} ${middles[cat]}${extra} 좋은 내용 공유해 주셔서 감사합니다^^`;
+ const openerList=openers[cat]||openers['건강·의약품'];
+ const opener=openerList[Math.floor(Math.random()*openerList.length)];
+ const clean=s=>s.trim().replace(/[.!?。]+$/,'');
+ const detail=summary.trim()?` 글에서 말씀하신 ${clean(summary)} 부분도 특히 눈에 들어왔어요.`:'';
+ const extra=point.trim()?` 저도 ${clean(point)} 부분에 공감해요.`:'';
+ return `${opener}${detail} ${middles[cat]||middles['건강·의약품']}${extra} 유익한 글 나눠주셔서 감사해요^^`;
 }
 $('generate').onclick=()=>{
  const name=$('blogName').value.trim(), title=$('postTitle').value.trim(), summary=$('postSummary').value.trim();
