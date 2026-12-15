@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e94b70">
+<title>참좋은약국 블로그 소통 매니저</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pink:#e94b70;--pink2:#fff0f3;--ink:#29252a;--muted:#77717a;--line:#f0dfe4;--bg:#fff9fa;--card:#fff;--green:#26865d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{background:linear-gradient(135deg,#e94b70,#f58da4);color:#fff;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+header .brand{font-size:13px;opacity:.95;font-weight:700}header h1{font-size:23px;line-height:1.3;margin:8px 0 5px}header p{font-size:13px;margin:0;opacity:.92}
+main{max-width:720px;margin:auto;padding:16px 14px 92px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-4px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #6d314008}
+.stat strong{display:block;font-size:24px}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#f7e6eb;border-radius:20px;overflow:hidden;margin:12px 0 4px}.progress div{height:100%;width:0;background:var(--pink);transition:width .2s}
+.tabs{display:flex;gap:7px;margin:18px 0 14px;overflow:auto}.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-size:13px;white-space:nowrap;color:#665b61}.tab.active{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+h2{font-size:17px;margin:4px 0 13px}.hint{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px;color:#554951}
+input,select,textarea{width:100%;border:1px solid #e8d9de;border-radius:11px;background:#fff;padding:12px;font:inherit;font-size:14px;color:var(--ink);outline:none}
+textarea{min-height:88px;resize:vertical;line-height:1.55}input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e94b7018}
+.btn{border:0;border-radius:12px;background:var(--pink);color:white;font-weight:700;padding:13px 15px;font-size:14px;cursor:pointer}
+.btn.secondary{background:#fff0f3;color:#b93458;border:1px solid #f5cbd5}.btn.ghost{background:#fff;color:#655861;border:1px solid var(--line)}.btn.green{background:var(--green)}.btn.full{width:100%;margin-top:14px}
+.row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#fff0f3;color:#b93458;font-size:11px;font-weight:700}
+.hidden{display:none!important}.notice{background:#fff6e8;border:1px solid #f4dfb7;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;color:#775b27;margin:10px 0}
+.record{padding:13px 0;border-bottom:1px solid var(--line)}.record:last-child{border:0}.record h3{font-size:14px;margin:5px 0}.record p{font-size:12px;color:var(--muted);margin:4px 0}
+.record-actions{display:flex;gap:7px;margin-top:9px}.record-actions button{flex:1}
+.small{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+footer button{max-width:690px;width:100%}
+.modal{position:fixed;inset:0;background:#21161b88;display:flex;align-items:flex-end;z-index:5}.modalbox{background:#fff;width:100%;max-width:720px;margin:auto auto 0;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.modalbox h2{margin-top:0}.close{float:right;border:0;background:#f8edf0;border-radius:50%;width:32px;height:32px;font-size:18px}
+a{color:#b93458}
+@media(min-width:600px){main{padding-top:22px}.modalbox{border-radius:22px;margin-bottom:5vh}}
+</style>
+</head>
+<body>
+<header><div class="brand">🌸 참좋은약국</div><h1>블로그 소통 매니저</h1><p>좋은 글을 읽고, 진심을 담아 이웃과 소통해요.</p></header>
+<main>
+  <section class="stats">
+    <div class="stat"><strong id="goalNum">30</strong><span>오늘 소통 목표</span></div>
+    <div class="stat"><strong id="doneNum">0</strong><span>소통 완료</span></div>
+    <div class="stat"><strong id="leftNum">30</strong><span>남은 목표</span></div>
+  </section>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="small" id="progressText">오늘 목표의 0% 완료</p>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="write">댓글 만들기</button>
+    <button class="tab" data-tab="list">소통 기록</button>
+    <button class="tab" data-tab="settings">설정·백업</button>
+  </nav>
+
+  <section id="write" class="panel card">
+    <h2>게시글 확인 및 댓글 초안</h2>
+    <p class="hint">네이버에서 게시글을 직접 읽은 뒤 정보를 입력하세요. 게시글 내용에 맞는 댓글 초안을 만들고, 직접 검토한 후 네이버에 등록하는 방식입니다.</p>
+    <label>블로그 이름 *</label><input id="blogName" placeholder="예: 건강한 하루 블로그">
+    <label>게시글 주소 (선택)</label><input id="blogUrl" type="url" placeholder="https://blog.naver.com/...">
+    <label>분야 *</label>
+    <select id="category"><option>건강·의약품</option><option>육아·교육</option><option>영양제·건강기능식품</option></select>
+    <label>게시글 제목 *</label><input id="postTitle" placeholder="게시글 제목을 입력하세요">
+    <label>직접 읽고 파악한 핵심 내용 *</label><textarea id="postSummary" placeholder="글에서 실제로 다룬 내용, 공감한 점, 새롭게 알게 된 점을 1~3문장으로 적어주세요."></textarea>
+    <label>내가 덧붙이고 싶은 관점 (선택)</label><textarea id="myPoint" style="min-height:65px" placeholder="예: 약국에서도 보호자들이 자주 물어보는 내용이에요."></textarea>
+    <button class="btn full" id="generate">맞춤 댓글 초안 만들기</button>
+    <div id="draftArea" class="hidden">
+      <label>댓글 초안 — 직접 확인하고 수정하세요</label>
+      <textarea id="draftText"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn secondary" id="copyDraft">댓글 복사</button><button class="btn ghost" id="saveDraft">기록 저장</button></div>
+      <p class="small" style="margin-top:8px">복사한 댓글은 게시글과 사실관계가 맞는지 확인한 뒤 직접 등록하세요.</p>
+    </div>
+    <div class="notice">중요: 현재 앱은 외부 AI API 키 없이 동작하는 문맥 기반 초안 생성 기능을 포함합니다. 실제 생성형 AI를 연결하려면 별도 서버/API 연동이 필요합니다. 비밀번호·쿠키를 입력하지 마세요.</div>
+  </section>
+
+  <section id="list" class="panel card hidden">
+    <h2>소통 기록</h2>
+    <p class="hint">오늘의 목표와 이전 소통 내역을 확인하고, 실제 댓글 등록 후 완료 처리하세요.</p>
+    <div class="row"><select id="filterCategory"><option value="">전체 분야</option><option>건강·의약품</option><option>육아·교육</option><option>영양제·건강기능식품</option></select><select id="filterStatus"><option value="">전체 상태</option><option>초안</option><option>검토 완료</option><option>소통 완료</option><option>보류</option></select></div>
+    <div id="records"></div>
+  </section>
+
+  <section id="settings" class="panel card hidden">
+    <h2>설정 및 데이터 백업</h2>
+    <label>하루 소통 목표</label><input id="dailyGoal" type="number" min="1" max="100" value="30">
+    <button class="btn full" id="saveSettings">목표 저장</button>
+    <div class="notice">기록은 현재 휴대폰 브라우저 안에 저장됩니다. 브라우저 데이터 삭제, 앱 초기화 또는 기기 변경 전에 반드시 백업 파일을 내려받으세요.</div>
+    <div class="row"><button class="btn secondary" id="exportData">백업 내보내기</button><button class="btn ghost" id="importButton">백업 가져오기</button></div>
+    <input id="importFile" type="file" accept="application/json" class="hidden">
+    <button class="btn ghost full" id="clearData">모든 기록 삭제</button>
+    <p class="small">버전 1.0 · 댓글 자동 등록/자동 방문/자동 로그인 기능 없음</p>
+  </section>
+</main>
+<footer><button class="btn" id="quickAdd">+ 새 이웃 소통 기록</button></footer>
+<div id="modal" class="modal hidden"><div class="modalbox"><button class="close" id="closeModal">×</button><h2>소통 기록 수정</h2><div id="modalContent"></div></div></div>
+<script>
+const KEY='chamjoeun_blog_records_v1', GOAL='chamjoeun_blog_goal_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]'), goal=Number(localStorage.getItem(GOAL)||30), currentDraft='';
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render();}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const done=records.filter(r=>r.date===today()&&r.status==='소통 완료').length;
+ $('goalNum').textContent=goal;$('doneNum').textContent=done;$('leftNum').textContent=Math.max(0,goal-done);
+ $('progressBar').style.width=Math.min(100,done/goal*100)+'%';$('progressText').textContent=`오늘 목표의 ${Math.round(done/goal*100)}% 완료`;
+ $('dailyGoal').value=goal;
+ const fc=$('filterCategory').value, fs=$('filterStatus').value;
+ const filtered=records.filter(r=>(!fc||r.category===fc)&&(!fs||r.status===fs)).sort((a,b)=>b.createdAt-a.createdAt);
+ $('records').innerHTML=filtered.length?filtered.map(r=>`<article class="record"><span class="pill">${esc(r.category)}</span><h3>${esc(r.blogName)} · ${esc(r.title)}</h3><p>${esc(r.date)} · ${esc(r.status)}</p>${r.url?`<p><a href="${esc(r.url)}" target="_blank" rel="noopener">게시글 열기 ↗</a></p>`:''}<div class="record-actions"><button class="btn secondary" onclick="editRecord('${r.id}')">수정·상태 변경</button><button class="btn ghost" onclick="copyRecord('${r.id}')">댓글 복사</button></div></article>`).join(''):'<div class="empty">아직 기록이 없어요.<br>첫 번째 이웃 소통을 기록해 보세요.</div>';
+}
+function buildDraft(cat,title,summary,point){
+ const openers={
+ '건강·의약품':['건강 정보를 찾는 분들에게 도움이 될 만한 주제라 관심 있게 읽었습니다.','증상이나 복용 정보를 찾아보는 분들이 궁금해할 내용이네요.'],
+ '육아·교육':['아이를 키우는 입장에서 공감하며 읽었습니다.','아이마다 발달과 생활환경이 달라 더 생각해 볼 내용이네요.'],
+ '영양제·건강기능식품':['영양제 선택을 고민하는 분들에게 유익한 주제네요.','건강기능식품은 성분과 섭취 목적을 함께 살펴보는 게 중요하죠.']
+ };
+ const middles={
+ '건강·의약품':'약국에서도 비슷한 질문을 자주 받는데, 연령과 증상, 복용 중인 약 등을 함께 살펴보는 게 중요하다고 느낍니다.',
+ '육아·교육':'아이마다 반응과 속도가 다르니 한 가지 방법을 정답처럼 적용하기보다 아이에게 맞는지 살피는 과정이 중요하다고 생각해요.',
+ '영양제·건강기능식품':'제품을 고를 때는 성분뿐 아니라 섭취 목적, 연령, 복용 중인 의약품과의 중복 여부도 함께 확인하면 좋겠습니다.'
+ };
+ const opener=(openers[cat]||openers['건강·의약품'])[Math.floor(Math.random()*2)];
+ const detail=summary.trim()?` 특히 ${summary.trim().replace(/[.!?。]+$/,'')} 부분이 인상적이었습니다.`:'';
+ const extra=point.trim()?` ${point.trim().replace(/[.!?。]+$/,'')}.`:'';
+ return `${opener}${detail} ${middles[cat]}${extra} 좋은 내용 공유해 주셔서 감사합니다^^`;
+}
+$('generate').onclick=()=>{
+ const name=$('blogName').value.trim(), title=$('postTitle').value.trim(), summary=$('postSummary').value.trim();
+ if(!name||!title||!summary){alert('블로그 이름, 게시글 제목, 직접 확인한 핵심 내용을 입력해 주세요.');return;}
+ currentDraft=buildDraft($('category').value,title,summary,$('myPoint').value);
+ $('draftText').value=currentDraft;$('draftArea').classList.remove('hidden');
+};
+$('copyDraft').onclick=async()=>{try{await navigator.clipboard.writeText($('draftText').value);alert('댓글 초안을 복사했어요. 게시글에서 직접 확인 후 등록하세요.')}catch(e){$('draftText').select();document.execCommand('copy');alert('댓글 초안을 복사했어요.')}};
+$('saveDraft').onclick=()=>{
+ const r={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:Date.now(),date:today(),blogName:$('blogName').value.trim(),url:$('blogUrl').value.trim(),category:$('category').value,title:$('postTitle').value.trim(),summary:$('postSummary').value.trim(),comment:$('draftText').value,status:'초안'};
+ records.push(r);persist();alert('소통 기록을 저장했어요. 실제 댓글 등록 후 상태를 변경해 주세요.');
+};
+window.editRecord=id=>{
+ const r=records.find(x=>x.id===id);if(!r)return;
+ $('modalContent').innerHTML=`<label>댓글 내용</label><textarea id="editComment">${esc(r.comment)}</textarea><label>상태</label><select id="editStatus">${['초안','검토 완료','소통 완료','보류'].map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn full" id="saveEdit">저장</button><button class="btn ghost full" id="deleteEdit">이 기록 삭제</button>`;
+ $('modal').classList.remove('hidden');
+ $('saveEdit').onclick=()=>{r.comment=$('editComment').value;r.status=$('editStatus').value;persist();$('modal').classList.add('hidden');};
+ $('deleteEdit').onclick=()=>{if(confirm('이 기록을 삭제할까요?')){records=records.filter(x=>x.id!==id);persist();$('modal').classList.add('hidden');}};
+};
+window.copyRecord=async id=>{let r=records.find(x=>x.id===id);if(!r)return;try{await navigator.clipboard.writeText(r.comment);alert('댓글을 복사했어요.')}catch(e){alert('복사 기능을 사용할 수 없어요. 기록을 열어 직접 복사해 주세요.')}};
+$('closeModal').onclick=()=>$('modal').classList.add('hidden');
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));if(b.dataset.tab==='list')render();});
+$('quickAdd').onclick=()=>{document.querySelector('[data-tab="write"]').click();window.scrollTo({top:0,behavior:'smooth'});};
+$('filterCategory').onchange=render;$('filterStatus').onchange=render;
+$('saveSettings').onclick=()=>{goal=Math.max(1,Math.min(100,Number($('dailyGoal').value)||30));localStorage.setItem(GOAL,goal);render();alert('목표를 저장했어요.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({goal,records},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chamjoeun_blog_backup.json';a.click();URL.revokeObjectURL(a.href);};
+$('importButton').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw Error();if(confirm('현재 기록을 백업 파일의 기록으로 교체할까요?')){records=d.records;goal=Number(d.goal)||30;localStorage.setItem(GOAL,goal);persist();alert('백업을 복원했어요.')}}catch(err){alert('올바른 백업 파일이 아닙니다.')}e.target.value='';};
+$('clearData').onclick=()=>{if(confirm('모든 소통 기록을 삭제할까요? 백업 후 진행하세요.')){records=[];persist();}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "참좋은약국 블로그 소통 매니저",
+  "short_name": "참좋은약국 소통",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff9fa",
+  "theme_color": "#e94b70",
+  "lang": "ko",
+  "icons": []
+}
